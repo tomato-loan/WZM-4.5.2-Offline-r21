@@ -1,0 +1,2 @@
+# crontab -e
+* * * * * SITE_ROOT=/www/wwwroot/wzm.example.com WZM_REPO=/opt/wzm WZM_LOG_TOKEN=change-me /bin/bash /opt/wzm/tools/auto_publish.sh

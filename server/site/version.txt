@@ -1,0 +1,3 @@
+# Bump 脚本版本 to publish a hot update (auto_publish.sh)
+显示版本=r21
+脚本版本=2516

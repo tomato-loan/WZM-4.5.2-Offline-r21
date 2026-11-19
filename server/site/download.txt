@@ -1,0 +1,2 @@
+# Download buttons on the home page: name=url
+网盘=https://example.com/download

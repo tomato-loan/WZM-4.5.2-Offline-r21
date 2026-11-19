@@ -1,0 +1,2 @@
+# Floating ball icon: a path under the site root or a full URL. First line only.
+about/pic/1794748454897.png

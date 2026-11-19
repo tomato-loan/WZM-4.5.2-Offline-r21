@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WZM 离线版</title>
+<meta name="description" content="《使命召唤：战区》手游离线版。本地开局，画质自定义，全部人物皮肤、枪皮已解锁。">
+<meta name="theme-color" content="#121315">
+<link rel="icon" href="/assets/favicon.png?v=2">
+<link rel="preload" href="/assets/smiley.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Smiley";src:url(/assets/smiley.woff2) format("woff2");font-display:swap}
+:root{
+  --bg:#121315;--raise:#1b1c20;--chip:#26282d;--rule:#2a2c31;
+  --text:#ececec;--dim:#9c9ea4;--y:#E9B949;--y-ink:#1b1606;
+  --display:"Smiley","PingFang SC","Microsoft YaHei",sans-serif;
+  --r:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,"PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+p,dd,li{text-wrap:pretty}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* hero */
+.intro{display:grid;grid-template-columns:1.15fr 1fr;gap:48px;align-items:end}
+.hero-shot{margin:64px 0 96px}
+.intro{padding-top:72px}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:12px;background:#0b0b0c;outline:none;-webkit-tap-highlight-color:transparent;overscroll-behavior-x:contain}
+.track::-webkit-scrollbar{display:none}
+.track:focus-visible{box-shadow:0 0 0 2px var(--y)}
+.track.l{cursor:w-resize}.track.r{cursor:e-resize}
+.slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;aspect-ratio:2048/922}
+.slide img{width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
+.bars{display:flex;gap:8px;margin-top:16px}
+.bars button{flex:1;height:24px;border:0;background:none;cursor:pointer;padding:0;position:relative}
+.bars button::after{content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;border-radius:2px;background:#33353b;transition:background .2s}
+.bars button[aria-current="true"]::after{background:var(--y)}
+.bars button:hover::after{background:#55585f}
+.bars button[aria-current="true"]:hover::after{background:var(--y)}
+.ver{margin-top:12px;font-size:14px;color:#8a8d93;font-variant-numeric:tabular-nums}
+.title{display:flex;align-items:center;gap:24px}
+.title img{width:88px;height:88px;border-radius:50%;flex:none}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(52px,7.4vw,100px);line-height:1;letter-spacing:0}
+h1 small{display:block;font-size:.42em;color:var(--dim);margin-top:12px}
+.pitch{font-size:18px;line-height:1.8;color:#d4d5d8;max-width:30em}
+.dl{display:inline-block;margin-top:32px;padding:16px 40px;border-radius:var(--r);background:var(--y);color:var(--y-ink);font-size:17px;font-weight:600;text-decoration:none;transition:filter .15s}
+.dl:hover{filter:brightness(1.08)}
+.dl:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+.size{margin-top:12px;font-size:14px;color:var(--dim)}
+
+/* sections */
+.part{display:grid;grid-template-columns:220px 1fr;gap:48px;padding:88px 0;border-top:1px solid var(--rule)}
+h2{font-family:var(--display);font-weight:400;font-size:44px;line-height:1.1}
+.body{min-width:0}
+.body > p{max-width:34em;color:#d4d5d8}
+
+/* match options, laid out like the panel */
+.shot{border-radius:var(--r);overflow:hidden;border:1px solid var(--rule)}
+.rows{display:grid;grid-template-columns:auto 1fr;column-gap:32px}
+.rows dt{color:var(--dim);padding:12px 0;font-size:15px;line-height:36px;white-space:nowrap}
+.rows dd{padding:12px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rows dt,.rows dd{border-bottom:1px solid var(--rule)}
+.rows dt:last-of-type,.rows dd:last-of-type{border-bottom:0}
+.c{display:inline-block;padding:0 16px;height:36px;line-height:36px;border-radius:var(--r);background:var(--chip);font-size:15px;color:#d9dadd;transition:background .15s,color .15s}
+.c.on{background:var(--y);color:var(--y-ink);font-weight:600}
+.c:hover{background:#30333a}
+.c.on:hover{background:var(--y)}
+.rows .t{font-size:15px;color:#d9dadd;line-height:1.7;padding:6px 0}
+.note{margin-top:24px;font-size:15px;color:var(--dim)}
+
+/* graphics */
+.names{margin-top:32px;columns:3;column-gap:32px;list-style:none}
+.names li{padding:8px 0;border-bottom:1px solid var(--rule);break-inside:avoid;font-size:15px}
+.pair{margin-top:48px;display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.pair h3{font-size:17px;font-weight:600}
+.pair p{color:var(--dim);font-size:15px;margin-top:4px}
+
+/* unlocks */
+.big{text-wrap:balance;font-family:var(--display);font-size:clamp(28px,3.6vw,40px);line-height:1.35;max-width:18em}
+.big + p{margin-top:24px;color:var(--dim)}
+
+/* faq */
+.faq{display:grid;grid-template-columns:9em 1fr;column-gap:32px}
+.faq dt{font-weight:600;padding:16px 0;border-top:1px solid var(--rule)}
+.faq dd{color:#c9cace;padding:16px 0;border-top:1px solid var(--rule)}
+.faq dt:first-of-type,.faq dd:first-of-type{border-top:0;padding-top:0}
+
+/* authors */
+.who{display:grid;grid-template-columns:72px 1fr;gap:24px;align-items:start}
+.who + .who{margin-top:48px}
+.who img{width:72px;height:72px;border-radius:50%;object-fit:cover}
+.who .mono{width:72px;height:72px;border-radius:50%;background:var(--chip);color:var(--y);display:grid;place-items:center;font-family:var(--display);font-size:24px;letter-spacing:.02em}
+.who[hidden]{display:none}
+.who h3{font-family:var(--display);font-weight:400;font-size:28px;line-height:1.2}
+.who h3 span{font-family:inherit;font-size:15px;color:var(--dim);margin-left:12px}
+.who p{color:#c9cace;margin-top:8px;max-width:32em}
+.links{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font-size:15px}
+.links a,.links button{display:inline-flex;align-items:center;gap:8px;background:none;border:0;color:var(--text);font:inherit;cursor:pointer;text-decoration:none;border-bottom:1px solid #4a4c52;padding-bottom:2px}
+.links a:hover,.links button:hover{border-color:var(--y)}
+.links img{width:16px;height:16px}
+
+.rows.src a.c{text-decoration:none;font-variant-numeric:tabular-nums;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+footer{border-top:1px solid var(--rule);padding:40px 0 64px;font-size:14px;color:var(--dim)}
+footer p{max-width:44em}
+
+/* entrance motion, once */
+.js .intro > div,.js .hero-shot{opacity:0;transform:translateY(20px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.js .intro > div:last-child{transition-delay:.12s}
+.js .hero-shot{transition-delay:.24s}
+.ready .intro > div,.ready .hero-shot{opacity:1;transform:none}
+.js .part{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.js .part.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.js *{transition:none!important;transform:none!important}.js .part,.js .intro>div,.js .hero-shot{opacity:1}}
+
+.toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,16px);background:var(--y);color:var(--y-ink);padding:8px 16px;border-radius:var(--r);font-size:14px;font-weight:600;opacity:0;transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* download sheet */
+.sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(8,8,10,.72);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.sheet[hidden]{display:none}
+.sheet.open{opacity:1;visibility:visible}
+.sheet-box{position:relative;width:100%;max-width:420px;background:var(--raise);border:1px solid var(--rule);border-radius:12px;padding:28px 24px 24px;transform:translateY(16px);transition:transform .25s cubic-bezier(.2,.7,.2,1)}
+.sheet.open .sheet-box{transform:none}
+.sheet h2{font-size:32px}
+.sheet .sub{margin-top:8px;font-size:14px;color:var(--dim)}
+.pans{list-style:none;margin-top:20px;display:grid;gap:8px}
+.pans a{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 16px;border-radius:var(--r);background:var(--chip);color:#d9dadd;font-size:16px;text-decoration:none;transition:background .15s,color .15s}
+.pans a::after{content:"";width:8px;height:8px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg);opacity:.6}
+.pans a:hover,.pans a:focus-visible{background:var(--y);color:var(--y-ink);font-weight:600;outline:none}
+.x{position:absolute;top:12px;right:12px;width:36px;height:36px;border:0;border-radius:var(--r);background:none;cursor:pointer}
+.x::before,.x::after{content:"";position:absolute;left:10px;right:10px;top:17px;height:2px;border-radius:1px;background:var(--dim);transform:rotate(45deg)}
+.x::after{transform:rotate(-45deg)}
+.x:hover{background:var(--chip)}
+.x:focus-visible{outline:2px solid var(--y)}
+@media (max-width:560px){.sheet{align-items:flex-end;padding:0}.sheet-box{max-width:none;border-radius:12px 12px 0 0;border-bottom:0;padding-bottom:calc(24px + env(safe-area-inset-bottom));transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){.sheet,.sheet-box{transition:none}}
+
+@media (max-width:860px){
+  .intro{grid-template-columns:1fr;gap:24px}
+  .hero-shot{margin:48px 0 72px}
+  .part{grid-template-columns:1fr;gap:24px;padding:64px 0}
+  h2{font-size:36px}
+  .names{columns:2}
+  .pair{grid-template-columns:1fr;gap:24px}
+}
+@media (max-width:560px){
+  .wrap{padding:0 20px}
+  .title{gap:16px}
+  .title img{width:64px;height:64px}
+  .rows{grid-template-columns:1fr}
+  .rows dt{border-bottom:0;padding-bottom:0;line-height:1.6}
+  .faq{grid-template-columns:1fr}
+  .faq dt{padding-bottom:0}
+  .faq dd{border-top:0;padding-top:4px}
+  .faq dt:first-of-type{padding-top:0}
+  .pitch{font-size:17px}
+  .hero-shot{margin:40px -20px 56px}
+  .track{border-radius:0}
+  .bars{padding:0 20px}
+  .bars{gap:6px;margin-top:8px}
+  .ver{text-align:center}
+  h1{font-size:calc((100vw - 112px) / 5.2);white-space:nowrap}
+  h1 small{font-size:max(17px,.36em)}
+  .dl{display:block;width:100%;text-align:center}
+  .size{text-align:center}
+}
+</style>
+</head>
+<body>
+<script>document.documentElement.className='js'</script>
+
+
+<div class="wrap">
+  <div class="intro">
+    <div>
+      <div class="title"><img src="/assets/logo.jpg?v=2" alt="" width="88" height="88"><h1>WZM 离线版<small>使命召唤：战区手游 4.5.2</small></h1></div>
+    </div>
+    <div>
+      <p class="pitch">自官服关闭之后，使用此版本继续离线体验《使命召唤：战区》手游。本地开局，画质自定义，全部人物皮肤、枪皮已解锁。</p>
+      <a class="dl" id="dl" href="https://pan.quark.cn/s/4bd7448806db" target="_blank" rel="noopener">下载</a>
+      <p class="size">黑屏的小伙伴可以在黑屏页面等待一分钟左右后重进喵👋</p>
+      <p class="ver">脚本版本 <span id="ver">r21 2513</span></p>
+    </div>
+  </div>
+  <div class="hero-shot">
+    <div class="track" id="track" tabindex="0" aria-label="游戏截图，左右切换"><figure class="slide"><img src="/assets/s1.webp" srcset="/assets/s1-960.webp 960w, /assets/s1.webp 1600w" sizes="(max-width:1168px) calc(100vw - 40px), 1072px" alt="第一人称对局" width="1600" height="720" decoding="async" fetchpriority="high"></figure><figure class="slide"><img src="/assets/s2.webp" srcset="/assets/s2-960.webp 960w, /assets/s2.webp 1600w" sizes="(max-width:1168px) calc(100vw - 40px), 1072px" alt="第三人称对局" width="1600" height="720" decoding="async" loading="lazy"></figure><figure class="slide"><img src="/assets/s3.webp" srcset="/assets/s3-960.webp 960w, /assets/s3.webp 1600w" sizes="(max-width:1168px) calc(100vw - 40px), 1072px" alt="面板里的画面设置" width="1600" height="720" decoding="async" loading="lazy"></figure><figure class="slide"><img src="/assets/s4.webp" srcset="/assets/s4-960.webp 960w, /assets/s4.webp 1600w" sizes="(max-width:1168px) calc(100vw - 40px), 1072px" alt="面板里的工具" width="1600" height="720" decoding="async" loading="lazy"></figure><figure class="slide"><img src="/assets/s5.webp" srcset="/assets/s5-960.webp 960w, /assets/s5.webp 1600w" sizes="(max-width:1168px) calc(100vw - 40px), 1072px" alt="面板里的关于" width="1600" height="720" decoding="async" loading="lazy"></figure></div>
+    <div class="bars" id="bars"><button type="button" aria-label="第 1 张" aria-current="true"></button><button type="button" aria-label="第 2 张"></button><button type="button" aria-label="第 3 张"></button><button type="button" aria-label="第 4 张"></button><button type="button" aria-label="第 5 张"></button></div>
+  </div>
+
+  <section class="part">
+    <h2>对局</h2>
+    <div class="body">
+      <dl class="rows">
+        <dt>地图</dt>
+        <dd><span class="c on">核弹小镇</span><span class="c">坠机之地</span><span class="c">弗尔丹斯克</span><span class="c">工地</span><span class="c">屠宰场</span><span class="c">市中心</span><span class="c">重生岛</span></dd>
+        <dt>模式</dt>
+        <dd><span class="c on">团队死斗</span><span class="c">占领</span><span class="c">据点争夺</span><span class="c">确认击杀</span><span class="c">搜索与摧毁</span><span class="c">前线</span></dd>
+        <dt>人机难度</dt>
+        <dd><span class="c">新兵</span><span class="c on">普通</span><span class="c">老兵</span><span class="c">精英</span></dd>
+        <dt>人机数量</dt>
+        <dd><span class="t">敌我各 0 到 6 个，加起来最多 8 个。两边都设 0，就是一个人逛地图。</span></dd>
+        <dt>视角</dt>
+        <dd><span class="c on">第一人称</span><span class="c">第三人称</span></dd>
+        <dt>装备方案</dt>
+        <dd><span class="c on">1</span><span class="c">2</span><span class="c">3</span><span class="c">4</span><span class="c">5</span><span class="c">随机</span></dd>
+      </dl>
+      <p class="note">核弹小镇和坠机之地最稳定，弗尔丹斯克地图大，加载慢。团队死斗测试最多，其他模式可能有问题。</p>
+    </div>
+  </section>
+
+  <section class="part">
+    <h2>画面</h2>
+    <div class="body">
+      <p>下面这些都能单独调，关掉画面接管就回到游戏自己的设置。</p>
+      <ul class="names">
+        <li>分辨率</li><li>动态分辨率</li><li>渲染预设</li><li>帧率上限</li><li>抗锯齿</li><li>SMAA 质量</li><li>时间性模式</li><li>超分 / 锐化</li><li>CAS 锐化强度</li><li>纹理质量</li><li>细节等级</li><li>纹理过滤</li><li>反射</li><li>阴影级联</li><li>环境光遮蔽 / 全局光照</li><li>动态模糊</li><li>色盲滤镜</li>
+      </ul>
+      <div class="pair">
+        <div><h3>帧率显示</h3><p>在屏幕左上角显示实时帧率。</p></div>
+        <div><h3>高刷新率</h3><p>让屏幕切到最高刷新率，配合帧率上限选「不限」。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="part">
+    <h2>解锁</h2>
+    <div class="body">
+      <p class="big">枪械、干员、皮肤、迷彩，进大厅就全是你的。</p>
+      <p>配装在游戏自带的 Gear Up 里改。</p>
+    </div>
+  </section>
+
+  <section class="part">
+    <h2>使用前</h2>
+    <div class="body">
+      <dl class="faq">
+        <dt>安装</dt><dd>安装好网盘中的APK，进入下载约 11GB 数据包资源，等待自动解压完成，再次重进游戏1~2次即可正常游玩</dd>
+        <dt>加速器/VPN</dt><dd>如需开启，进大厅前先关掉，进了对局再开。</dd>
+        <dt>打完一局/更改配装</dt><dd>开始按钮会变成退出游戏，重新打开游戏再开下一局。</dd>
+        <dt>卡住或闪退</dt><dd>重新打开试几次，日志会自动上传。</dd>
+        <dt>更新</dt><dd>新脚本在后台下载，重启游戏生效。</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="part" id="source">
+    <h2>源码</h2>
+    <div class="body">
+      <p>r21 的核心脚本、加载器、打包与热更新工具、日志接口和官网文件已在 GitHub 开源，附云服务器部署教程。仓库不含游戏安装包、签名文件和玩家日志。</p>
+      <dl class="rows src">
+        <dt>仓库</dt><dd><a class="c on" href="https://github.com/tomato-loan/WZM-4.5.2-Offline-r21" target="_blank" rel="noopener">tomato-loan/WZM-4.5.2-Offline-r21</a></dd>
+        <dt>内容</dt><dd><span class="t">agent 源码按模块拆分，tools 负责合包、打包、发布，server 是日志接口、nginx 配置和官网。</span></dd>
+        <dt>说明</dt><dd><span class="t">基于 Pixel Gamer 4k 的 r19 源码改版，逆向过程使用 AI 模型辅助。</span></dd>
+      </dl>
+    </div>
+  </section>
+
+
+  <section class="part">
+    <h2>作者</h2>
+    <div class="body">
+      <div class="who">
+        <img src="/assets/a-4k.webp" alt="" width="72" height="72" loading="lazy">
+        <div>
+          <h3>Pixel Gamer 4k<span>原作者</span></h3>
+          <p>4.5.2 离线版的原作者。本体逆向、离线启动、本地开房等都出自他的工作。</p>
+          <div class="links"><a href="https://x.com/4k_isn" target="_blank" rel="noopener"><img src="/about/icons/x.png" alt="">@4k_isn</a></div>
+        </div>
+      </div>
+      <div class="who">
+        <img src="/assets/a-tomato.webp" alt="" width="72" height="72" loading="lazy">
+        <div>
+          <h3>番茄酱诶<span>中文改版</span></h3>
+          <p>维护这个中文改版，负责热更新、实验性功能、崩溃恢复和汉化。</p>
+          <div class="links">
+            <button type="button" data-copy="3758208070"><img src="/about/icons/qq.png" alt="">3758208070</button>
+            <a href="https://b23.tv/s2fNWzc" target="_blank" rel="noopener"><img src="/about/icons/bilibili.png" alt="">Bilibili</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap"><p>免费分享，禁止倒卖。《使命召唤》版权归 Activision 所有，本项目与官方无关，仅分享学习作用。</p></div>
+</footer>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t" hidden>
+  <div class="sheet-box">
+    <button type="button" class="x" id="sheet-x" aria-label="关闭"></button>
+    <h2 id="sheet-t">选择网盘</h2>
+    <p class="sub">喵喵喵~</p>
+    <ul class="pans" id="pans"></ul>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  requestAnimationFrame(function(){requestAnimationFrame(function(){root.classList.add('ready')})});
+  var parts=document.querySelectorAll('.part');
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -10% 0px'});
+    parts.forEach(function(p){io.observe(p)});
+  }else{parts.forEach(function(p){p.classList.add('in')})}
+  setTimeout(function(){parts.forEach(function(p){p.classList.add('in')})},2500);
+
+
+  // screenshots: tap left/right half or swipe
+  var tr=document.getElementById('track'),bars=[].slice.call(document.querySelectorAll('#bars button')),n=bars.length,cur=0,raf=0;
+  function go(i){i=(i+n)%n;tr.scrollTo({left:i*tr.clientWidth,behavior:'smooth'})}
+  function mark(){raf=0;var i=Math.round(tr.scrollLeft/tr.clientWidth);if(i!==cur){bars[cur].removeAttribute('aria-current');cur=i;bars[cur].setAttribute('aria-current','true')}}
+  tr.addEventListener('scroll',function(){if(!raf)raf=requestAnimationFrame(mark)},{passive:true});
+  tr.addEventListener('click',function(e){var b=tr.getBoundingClientRect();go(cur+(e.clientX-b.left<b.width/2?-1:1))});
+  tr.addEventListener('mousemove',function(e){var b=tr.getBoundingClientRect(),l=e.clientX-b.left<b.width/2;tr.classList.toggle('l',l);tr.classList.toggle('r',!l)});
+  tr.addEventListener('keydown',function(e){if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}else if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}});
+  bars.forEach(function(b,i){b.addEventListener('click',function(){go(i)})});
+  addEventListener('resize',function(){tr.scrollLeft=cur*tr.clientWidth});
+  addEventListener('load',function(){setTimeout(function(){tr.querySelectorAll('img[loading=lazy]').forEach(function(i){i.loading='eager'})},300)});
+
+
+  // version label from version.txt
+  fetch('/version.txt',{cache:'no-cache'}).then(function(r){return r.ok?r.text():''}).then(function(t){
+    var d=(t.match(/显示版本\s*=\s*(\S+)/)||[])[1],b=(t.match(/脚本版本\s*=\s*(\S+)/)||[])[1];
+    if(d&&b)document.getElementById('ver').textContent=d+' '+b;
+  }).catch(function(){});
+  // download url from pack.txt
+  fetch('/pack.txt',{cache:'no-cache'}).then(function(r){return r.ok?r.text():''}).then(function(t){
+    var u=(t.match(/^官网下载地址\s*=\s*(https:\/\/\S+)/m)||t.match(/^下载地址\s*=\s*(https:\/\/\S+)/m)||[])[1];
+    if(u)document.getElementById('dl').href=u;
+  }).catch(function(){});
+  // download.txt lists mirrors: show a picker, else open the link
+  var dl=document.getElementById('dl'),sheet=document.getElementById('sheet'),pans=document.getElementById('pans'),list=[],st;
+  function openSheet(){clearTimeout(st);sheet.hidden=false;requestAnimationFrame(function(){sheet.classList.add('open');var a=pans.querySelector('a');if(a)a.focus()})}
+  function closeSheet(){sheet.classList.remove('open');st=setTimeout(function(){sheet.hidden=true},250);dl.focus()}
+  fetch('/download.txt',{cache:'no-cache'}).then(function(r){return r.ok?r.text():''}).then(function(t){
+    t.split(/\r?\n/).forEach(function(l){
+      l=l.trim();if(!l||l[0]==='#')return;
+      var i=l.search(/[=＝]/);if(i<1)return;
+      var name=l.slice(0,i).trim(),url=l.slice(i+1).trim();
+      if(name&&/^https?:\/\/\S+$/.test(url))list.push({name:name,url:url});
+    });
+    list.forEach(function(p){var li=document.createElement('li'),a=document.createElement('a');a.href=p.url;a.target='_blank';a.rel='noopener';a.textContent=p.name;a.addEventListener('click',function(){setTimeout(closeSheet,100)});li.appendChild(a);pans.appendChild(li)});
+  }).catch(function(){});
+  dl.addEventListener('click',function(e){if(list.length){e.preventDefault();openSheet()}});
+  document.getElementById('sheet-x').addEventListener('click',closeSheet);
+  sheet.addEventListener('click',function(e){if(e.target===sheet)closeSheet()});
+  addEventListener('keydown',function(e){if(e.key==='Escape'&&sheet.classList.contains('open'))closeSheet()});
+  var toast=document.getElementById('toast'),tt;
+  function show(m){toast.textContent=m;toast.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('show')},1600)}
+  document.querySelectorAll('[data-copy]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var v=b.getAttribute('data-copy');
+      if(navigator.clipboard){navigator.clipboard.writeText(v).then(function(){show('QQ 号已复制')},function(){show('QQ '+v)})}else{show('QQ '+v)}
+    });
+  });
+})();
+</script>
+</body>
+</html>
