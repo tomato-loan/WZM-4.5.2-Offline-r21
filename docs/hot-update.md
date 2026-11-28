@@ -1,5 +1,7 @@
 # 热更新
 
+> 仓库代码已更新至 r22，请前往 r22 仓库查看：[tomato-loan/WZM-4.5.2-Offline-r22](https://github.com/tomato-loan/WZM-4.5.2-Offline-r22)。这里的 r21 代码保留做参考，不再更新。
+
 ## 规则
 
 - 手机只下载 build 大于当前的脚本，不会降级。

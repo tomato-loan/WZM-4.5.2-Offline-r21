@@ -8,6 +8,8 @@
 
 ---
 
+> The code has moved on to r22, see [tomato-loan/WZM-4.5.2-Offline-r22](https://github.com/tomato-loan/WZM-4.5.2-Offline-r22). This r21 code stays for reference and is no longer updated.
+
 The official servers shut down on 17 April 2026. The offline build loads a Frida script inside the game process, skips the online login and starts a match host on the phone itself. You and the bots connect to that local host, so no server is involved in playing.
 
 This repository holds the full r21 source: the in-game agent, the loader, bundling and packaging tools, hot update publishing, the log endpoint, the website, and a cloud server deployment guide (Chinese).
